@@ -1,12 +1,13 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from repo folder
 import numpy as np
 from scipy import stats
 
 
 ######load UVP particle data (downloaded as .tsv from EcoPart 2022/03/17
-script_path = os.path.abspath('__file__') # i.e. /path/to/dir/script.py
+script_path = os.path.abspath(__file__) # i.e. /path/to/dir/script.py
 script_dir = os.path.split(script_path)[0] #i.e. /path/to/dir/
 rel_path_meta = "UVP5_reduced/Export_metadata_summary.tsv" # relative path to data file
 rel_path_particles = "UVP5_reduced/PAR_Aggregated.tsv" # relative path to data file
@@ -14,8 +15,8 @@ rel_path_particles = "UVP5_reduced/PAR_Aggregated.tsv" # relative path to data f
 abs_file_path_meta = os.path.join(script_dir, rel_path_meta)
 abs_file_path_particles = os.path.join(script_dir, rel_path_particles)
 
-meta = pd.read_csv(abs_file_path_meta, "\t")
-part = pd.read_csv(abs_file_path_particles, "\t")
+meta = pd.read_csv(abs_file_path_meta, sep="\t", encoding="latin-1")
+part = pd.read_csv(abs_file_path_particles, sep="\t", encoding="latin-1")
 
 
 #merge lat/lon info from metadata file to the dataframe
@@ -23,9 +24,9 @@ part = pd.merge(part, meta[['profile','Latitude' ,'Longitude']], on=['profile'])
 #rename some variables for easier column names
 part.rename(columns={
 'Depth [m]': 'depth', 
-'LPM (64-128 �m) [# l-1]': 96, 
-'LPM (128-256 �m) [# l-1]': 192, 
-'LPM (256-512 �m) [# l-1]': 384, 
+'LPM (64-128 µm) [# l-1]': 96, 
+'LPM (128-256 µm) [# l-1]': 192, 
+'LPM (256-512 µm) [# l-1]': 384, 
 'LPM (0.512-1.02 mm) [# l-1]': 766, 
 'LPM (1.02-2.05 mm) [# l-1]': 1535
 }, inplace=True)

@@ -1,13 +1,14 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from repo folder
 
 
 ######load UVP particle data (downloaded as .tsv from Ecopart 2022/03/17
-script_path = os.path.abspath('__file__') # i.e. /path/to/dir/script.py
+script_path = os.path.abspath(__file__) # i.e. /path/to/dir/script.py
 script_dir = os.path.split(script_path)[0] #i.e. /path/to/dir/
 
-trapuvp = pd.read_csv('UVP6_flux.txt', "\t")
+trapuvp = pd.read_csv('UVP6_flux.txt', sep="\t")
 trapuvp['depth'] =trapuvp['depth'].astype(float)
 
 rel_path_uvp5_meta = "UVP5_detailed/Export_metadata_summary.tsv" # relative path to data file
@@ -16,23 +17,23 @@ rel_path_uvp5 = "UVP5_detailed/PAR_Aggregated.tsv" # relative path to data file
 abs_file_path_uvp5_meta = os.path.join(script_dir, rel_path_uvp5_meta)
 abs_file_path_uvp5 = os.path.join(script_dir, rel_path_uvp5)
 
-uvp5meta = pd.read_csv(abs_file_path_uvp5_meta, "\t")
-uvp5 = pd.read_csv(abs_file_path_uvp5, "\t")
+uvp5meta = pd.read_csv(abs_file_path_uvp5_meta, sep="\t", encoding="latin-1")
+uvp5 = pd.read_csv(abs_file_path_uvp5, sep="\t", encoding="latin-1")
 #merge lat/lon info from metadata file to the dataframe
 uvp5 = pd.merge(uvp5, uvp5meta[['profile','Latitude' ,'Longitude']], on=['profile'])
 #rename column names for their mean ESD in um
 uvp5.rename(columns={
 'Depth [m]': 'depth', 
 'yyyy-mm-dd hh:mm':'datetime',
-'LPM (102-128 �m) [# l-1]'	    :115,
-'LPM (128-161 �m) [# l-1]'	    :144.5,
-'LPM (161-203 �m) [# l-1]'	    :182,
-'LPM (203-256 �m) [# l-1]'	    :229.5,
-'LPM (256-323 �m) [# l-1]'	    :289.5,
-'LPM (323-406 �m) [# l-1]'	    :364.5,
-'LPM (406-512 �m) [# l-1]'	    :459,
-'LPM (512-645 �m) [# l-1]'	    :578.5,
-'LPM (645-813 �m) [# l-1]'	    :729,
+'LPM (102-128 µm) [# l-1]'	    :115,
+'LPM (128-161 µm) [# l-1]'	    :144.5,
+'LPM (161-203 µm) [# l-1]'	    :182,
+'LPM (203-256 µm) [# l-1]'	    :229.5,
+'LPM (256-323 µm) [# l-1]'	    :289.5,
+'LPM (323-406 µm) [# l-1]'	    :364.5,
+'LPM (406-512 µm) [# l-1]'	    :459,
+'LPM (512-645 µm) [# l-1]'	    :578.5,
+'LPM (645-813 µm) [# l-1]'	    :729,
 'LPM (0.813-1.02 mm) [# l-1]'	:916.5,
 'LPM (1.02-1.29 mm) [# l-1]'	:1155,
 'LPM (1.29-1.63 mm) [# l-1]' :1460
@@ -42,6 +43,7 @@ uvp5.rename(columns={
 uvp5 = uvp5.reset_index()
 uvp5= pd.melt(uvp5, id_vars=['profile', 'depth', 'Latitude', 'Longitude', 'datetime'], value_vars=[115,144.5,182,229.5,289.5,364.5,459,578.5,729,916.5,1155, 1460])
 uvp5.columns = ['profile', 'depth', 'Latitude', 'Longitude', 'datetime','mean_ESD_um', 'abundance_L']
+uvp5['mean_ESD_um'] = uvp5['mean_ESD_um'].astype(float)  # melt leaves size labels as object dtype
 ##CHECK THESE CALCS; VALUES SEEM EXTREMELY LOW!!
 uvp5['flux_per_particle_mgC_m_d'] =2.8649 * (uvp5['mean_ESD_um']/10000)**2.24    ###Kiko et al. 2017, divide ESD by 10000 to get to cm
 uvp5['flux_mgC_m2_d']= uvp5['flux_per_particle_mgC_m_d'] * uvp5['abundance_L']*1000  ###*1000 to get to abundance per m3
@@ -67,7 +69,7 @@ print(lflux)
 
 
 ######load UVP6 particle data (downloaded as .tsv from EcoPart 2022/03/17
-script_path = os.path.abspath('__file__') # i.e. /path/to/dir/script.py
+script_path = os.path.abspath(__file__) # i.e. /path/to/dir/script.py
 script_dir = os.path.split(script_path)[0] #i.e. /path/to/dir/
 rel_path_meta = "UVP6hf_detailed/Export_metadata_summary.tsv" # relative path to data file
 rel_path_particles = "UVP6hf_detailed/PAR_Aggregated.tsv" # relative path to data file
@@ -75,23 +77,23 @@ rel_path_particles = "UVP6hf_detailed/PAR_Aggregated.tsv" # relative path to dat
 abs_file_path_meta = os.path.join(script_dir, rel_path_meta)
 abs_file_path = os.path.join(script_dir, rel_path_particles)
 
-uvp6meta = pd.read_csv(abs_file_path_meta, "\t")
-uvp6 = pd.read_csv(abs_file_path, "\t")
+uvp6meta = pd.read_csv(abs_file_path_meta, sep="\t", encoding="latin-1")
+uvp6 = pd.read_csv(abs_file_path, sep="\t", encoding="latin-1")
 #merge lat/lon info from metadata file to the dataframe
 uvp6 = pd.merge(uvp6, uvp6meta[['profile','Latitude' ,'Longitude']], on=['profile'])
 #rename column names for their mean ESD in um
 uvp6.rename(columns={
 'Depth [m]': 'depth', 
 'yyyy-mm-dd hh:mm':'datetime',
-'LPM (102-128 �m) [# l-1]'	    :115,
-'LPM (128-161 �m) [# l-1]'	    :144.5,
-'LPM (161-203 �m) [# l-1]'	    :182,
-'LPM (203-256 �m) [# l-1]'	    :229.5,
-'LPM (256-323 �m) [# l-1]'	    :289.5,
-'LPM (323-406 �m) [# l-1]'	    :364.5,
-'LPM (406-512 �m) [# l-1]'	    :459,
-'LPM (512-645 �m) [# l-1]'	    :578.5,
-'LPM (645-813 �m) [# l-1]'	    :729,
+'LPM (102-128 µm) [# l-1]'	    :115,
+'LPM (128-161 µm) [# l-1]'	    :144.5,
+'LPM (161-203 µm) [# l-1]'	    :182,
+'LPM (203-256 µm) [# l-1]'	    :229.5,
+'LPM (256-323 µm) [# l-1]'	    :289.5,
+'LPM (323-406 µm) [# l-1]'	    :364.5,
+'LPM (406-512 µm) [# l-1]'	    :459,
+'LPM (512-645 µm) [# l-1]'	    :578.5,
+'LPM (645-813 µm) [# l-1]'	    :729,
 'LPM (0.813-1.02 mm) [# l-1]'	:916.5,
 'LPM (1.02-1.29 mm) [# l-1]'	:1155,
 'LPM (1.29-1.63 mm) [# l-1]' :1460
@@ -101,6 +103,7 @@ uvp6.rename(columns={
 uvp6 = uvp6.reset_index()
 uvp6= pd.melt(uvp6, id_vars=['profile', 'depth', 'Latitude', 'Longitude', 'datetime'], value_vars=[115,144.5,182,229.5,289.5,364.5,459,578.5,729,916.5,1155, 1460])
 uvp6.columns = ['profile', 'depth', 'Latitude', 'Longitude', 'datetime','mean_ESD_um', 'abundance_L']
+uvp6['mean_ESD_um'] = uvp6['mean_ESD_um'].astype(float)  # melt leaves size labels as object dtype
 ##CHECK THESE CALCS; VALUES SEEM EXTREMELY LOW!!
 uvp6['flux_per_particle_mgC_m_d'] =2.8649 * (uvp6['mean_ESD_um']/10000)**2.24    ###Kiko et al. 2017, divide ESD by 10000 to get to cm
 uvp6['flux_mgC_m2_d']= uvp6['flux_per_particle_mgC_m_d'] * uvp6['abundance_L']*1000  ###*1000 to get to abundance per m3

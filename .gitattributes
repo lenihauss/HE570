@@ -1,0 +1,7 @@
+# normalise line endings (data were checked out with CRLF on Windows)
+* text=auto
+*.npy binary
+*.png binary
+*.pdf binary
+*.jpeg binary
+*.jpg binary

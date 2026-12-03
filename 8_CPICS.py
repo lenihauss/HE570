@@ -7,18 +7,19 @@ Created on Fri Sep 16 16:16:06 2022
 import pandas as pd
 import matplotlib.pyplot as plt
 import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from repo folder
 import numpy as np
 import glob
 
 #path to script location
-script_path = os.path.abspath('__file__') # i.e. /path/to/dir/script.py
+script_path = os.path.abspath(__file__) # i.e. /path/to/dir/script.py
 script_dir = os.path.split(script_path)[0] #i.e. /path/to/dir/
 
 ######load CPICS data (from Saskia, M7 longtime deployment only, BOP15 and BOP16. No pressure data. Use UVP pressure file to match.
 #super annoying format (comma-seperated, but also spaces everywhere)
 rel_path_cpics = "CPICS" # relative path to data file
 all_files = glob.glob(os.path.join(rel_path_cpics, "*.txt"))
-cpics = pd.concat((pd.read_csv(f, ",", ).replace('\s', '', regex=True) for f in all_files), ignore_index=True)
+cpics = pd.concat((pd.read_csv(f, sep=",", ).replace('\s', '', regex=True) for f in all_files), ignore_index=True)
 #format datetime
 cpics["Date"] = pd.to_datetime(cpics['Date'], format='%Y/%m/%d')
 cpics["Time"]= cpics[" Time"].str.split(".", expand = True)[0]
@@ -28,7 +29,7 @@ cpics["datetime"] = cpics["Date"] + pd.to_timedelta(cpics['Time'].astype(str))
 #load depth data from UVP pressure sensor
 rel_path_pressure = "CPICS/UVP5_pressure_files" # relative path to data file
 all_files = glob.glob(os.path.join(rel_path_pressure, "*.txt"))
-pressure = pd.concat((pd.read_csv(f, "\t") for f in all_files), ignore_index=True)
+pressure = pd.concat((pd.read_csv(f, sep="\t") for f in all_files), ignore_index=True)
 pressure["datetime"] = pd.to_datetime(pressure['datetime'])
 #merge pressure into cpics by secondly pressure data
 cpics = pd.merge(cpics, pressure[['datetime','pressure']], on=['datetime'])
