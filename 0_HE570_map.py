@@ -10,7 +10,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter, MultipleLocator
 from matplotlib.patches import Polygon, Rectangle
-from matplotlib.colors import BoundaryNorm
+from scipy.ndimage import gaussian_filter
 from pyproj import Transformer
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from repo folder
 
@@ -42,9 +42,14 @@ ax.set_facecolor(WATER)
 b = np.load("map/bathymetry_B1008_clip.npz")
 x, y = np.meshgrid(b["x"], b["y"])
 lon, lat = Transformer.from_crs(25833, 4326, always_xy=True).transform(x, y)
-levels = np.arange(0, 551, 50)
-pc = ax.pcolormesh(lon, lat, b["depth"], cmap="Blues", norm=BoundaryNorm(levels, 256), zorder=1)
-fig.colorbar(pc, ax=ax, shrink=0.8, pad=0.02, label="Depth (m)", ticks=levels[::2], extend="max")
+# light Gaussian smoothing (sigma = 2 cells = 100 m); NaN (land) is excluded via normalised convolution
+z = b["depth"]
+w = gaussian_filter(np.isfinite(z).astype(float), 2)
+z = np.where(np.isfinite(z), gaussian_filter(np.nan_to_num(z), 2) / w, np.nan)
+cf = ax.contourf(lon, lat, z, levels=np.arange(0, 551, 25), cmap="Blues", extend="max", zorder=1)
+cs = ax.contour(lon, lat, z, levels=[100, 200, 300, 400], colors="k", linewidths=0.3, alpha=0.6, zorder=1.5)
+cb = fig.colorbar(cf, ax=ax, shrink=0.8, pad=0.02, label="Depth (m)", ticks=range(0, 551, 100))
+cb.add_lines(cs)  # mark isolines on the colour bar instead of labelling them in the map
 
 draw_land(ax, "map/coast_fjords.json", 0.4)
 ax.scatter(meta.Longitude, meta.Latitude, s=12, c="k", zorder=3, label="BOP profiles")
