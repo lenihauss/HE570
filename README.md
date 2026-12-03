@@ -1,5 +1,10 @@
 # HE570 Particle Comparison
 
+## Figure 1 (map)
+Run `0_HE570_map.py` -> `plots/Fig1_map.png/.pdf`.
+- Coastlines: GSHHG v2 (Wessel & Smith 1996), clipped in `map/coast_*.json`
+- Bathymetry: 50 m grid `B1008_grid50_utm33.xyz` (UTM33, not in git, 159 MB; SOURCE TO BE ADDED), clipped to `map/bathymetry_B1008_clip.npz` with `map/prepare_bathymetry.py`
+
 ## Task 1
 Prepare all particle abundance data in 5m depth bins and size bins (ESD).
 

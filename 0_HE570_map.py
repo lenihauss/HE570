@@ -1,8 +1,7 @@
 """Fig. 1: study area (Masfjorden, Lurefjorden) with overview inset.
 
 Coastlines: GSHHG v2 (Wessel & Smith 1996), clipped and stored in map/*.json.
-Bathymetry (optional): put a NetCDF grid (e.g. EMODnet DTM or GEBCO, variables
-lon/lat/elevation) at map/bathymetry.nc and it is shaded automatically.
+Bathymetry: 50 m grid B1008_grid50_utm33.xyz, clipped to map/bathymetry_B1008_clip.npz.
 """
 import os
 import json
@@ -11,6 +10,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter, MultipleLocator
 from matplotlib.patches import Polygon, Rectangle
+from matplotlib.colors import BoundaryNorm
+from pyproj import Transformer
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from repo folder
 
 LAND, WATER = "#d9d9d9", "#eaf2f8"
@@ -37,13 +38,13 @@ central = {"M7": (5.416, 60.872), "L7": (5.151, 60.694)}
 fig, ax = plt.subplots(figsize=(7.5, 5))
 ax.set_facecolor(WATER)
 
-# optional bathymetry underneath the land
-if os.path.exists("map/bathymetry.nc"):
-    import xarray as xr
-    b = xr.open_dataset("map/bathymetry.nc")
-    depth = -b["elevation"].where(b["elevation"] < 0)
-    pc = ax.pcolormesh(b["lon"], b["lat"], depth, cmap="Blues", vmin=0, vmax=500, zorder=1)
-    fig.colorbar(pc, ax=ax, shrink=0.7, label="Depth (m)")
+# bathymetry (50 m grid, UTM33 -> lon/lat), clipped by map/prepare_bathymetry.py
+b = np.load("map/bathymetry_B1008_clip.npz")
+x, y = np.meshgrid(b["x"], b["y"])
+lon, lat = Transformer.from_crs(25833, 4326, always_xy=True).transform(x, y)
+levels = np.arange(0, 551, 50)
+pc = ax.pcolormesh(lon, lat, b["depth"], cmap="Blues", norm=BoundaryNorm(levels, 256), zorder=1)
+fig.colorbar(pc, ax=ax, shrink=0.8, pad=0.02, label="Depth (m)", ticks=levels[::2], extend="max")
 
 draw_land(ax, "map/coast_fjords.json", 0.4)
 ax.scatter(meta.Longitude, meta.Latitude, s=12, c="k", zorder=3, label="BOP profiles")
