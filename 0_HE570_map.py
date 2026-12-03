@@ -9,11 +9,20 @@ import json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, MultipleLocator
 from matplotlib.patches import Polygon, Rectangle
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from repo folder
 
 LAND, WATER = "#d9d9d9", "#eaf2f8"
 EXTENT = (4.85, 5.62, 60.6, 60.92)  # lon_min, lon_max, lat_min, lat_max
+
+
+def degmin(hemi):
+    """Tick formatter for decimal degrees -> 5°10'E"""
+    def fmt(x, pos):
+        d, m = divmod(round(abs(x) * 60), 60)
+        return f"{d}°{m:02d}'{hemi}"
+    return FuncFormatter(fmt)
 
 
 def draw_land(ax, file, lw):
@@ -40,16 +49,18 @@ draw_land(ax, "map/coast_fjords.json", 0.4)
 ax.scatter(meta.Longitude, meta.Latitude, s=12, c="k", zorder=3, label="BOP profiles")
 for name, (lon, lat) in central.items():
     ax.scatter(lon, lat, s=70, c="red", ec="k", zorder=4)
-    ax.annotate(name, (lon, lat), xytext=(6, 6), textcoords="offset points", weight="bold", zorder=5)
+    ax.annotate(name, (lon, lat), xytext=(6, 6), textcoords="offset points", weight="bold", color="red", zorder=5)
 ax.text(5.48, 60.895, "Masfjorden", style="italic", zorder=5)
-ax.text(4.97, 60.665, "Lurefjorden", style="italic", zorder=5)
-ax.text(5.15, 60.79, "Fensfjorden", style="italic", rotation=-28, zorder=5)
+ax.text(4.95, 60.69, "Lurefjorden", style="italic", zorder=5)
+ax.text(5.17, 60.77, "Fensfjorden", style="italic", rotation=-28, zorder=5)
 
 ax.set_xlim(EXTENT[:2])
 ax.set_ylim(EXTENT[2:])
 ax.set_aspect(1 / np.cos(np.deg2rad(60.76)))  # equal distances in x and y
-ax.set_xlabel("Longitude (°E)")
-ax.set_ylabel("Latitude (°N)")
+ax.xaxis.set_major_locator(MultipleLocator(10 / 60))  # every 10'
+ax.yaxis.set_major_locator(MultipleLocator(5 / 60))   # every 5'
+ax.xaxis.set_major_formatter(degmin("E"))
+ax.yaxis.set_major_formatter(degmin("N"))
 ax.legend(loc="lower right", fontsize=8)
 
 # overview inset (southern Norway) with study area marked
