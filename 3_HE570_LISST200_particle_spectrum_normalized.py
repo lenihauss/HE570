@@ -1,24 +1,25 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from repo folder
 import numpy as np
 from scipy import stats
 
 
 ######load UVP particle data (downloaded as .tsv from EcoPart 2022/03/17
-script_path = os.path.abspath('__file__') # i.e. /path/to/dir/script.py
+script_path = os.path.abspath(__file__) # i.e. /path/to/dir/script.py
 script_dir = os.path.split(script_path)[0] #i.e. /path/to/dir/
 rel_path_particles = "LISST/lisst200.txt" # relative path to data file
 
 abs_file_path_particles = os.path.join(script_dir, rel_path_particles)
 
-df = pd.read_csv(abs_file_path_particles, "\t")
+df = pd.read_csv(abs_file_path_particles, sep="\t", encoding="latin-1")
 
 ##add 5m depth bins and label them mid_depth
 bins = np.arange(0, 505, 5).tolist()
 labels = np.arange(2.5, 500, 5).tolist()
 df['mid_depth'] = pd.cut(df['depth'], bins=bins, labels=labels)
-part= df.groupby("mid_depth").mean().reset_index()
+part= df.groupby("mid_depth").mean(numeric_only=True).reset_index()
 print(part)
 
 print(part.columns)

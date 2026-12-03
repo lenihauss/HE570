@@ -1,11 +1,12 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from repo folder
 import numpy as np
 import glob
 
 #path to script location
-script_path = os.path.abspath('__file__') # i.e. /path/to/dir/script.py
+script_path = os.path.abspath(__file__) # i.e. /path/to/dir/script.py
 script_dir = os.path.split(script_path)[0] #i.e. /path/to/dir/
 
 
@@ -13,7 +14,7 @@ script_dir = os.path.split(script_path)[0] #i.e. /path/to/dir/
 rel_path_uvp6 = "UVP6lf/M7_1" # relative path to data file
 all_files = glob.glob(os.path.join(rel_path_uvp6, "*.tsv"))
 
-uvp6 = pd.concat((pd.read_csv(f, "\t").assign(depth=os.path.basename(f).split('_')[5]) for f in all_files), ignore_index=True)
+uvp6 = pd.concat((pd.read_csv(f, sep="\t").assign(depth=os.path.basename(f).split('_')[5]) for f in all_files), ignore_index=True)
 
 ##calculate size (area and ESD) from pixels
 aa=0.002342
