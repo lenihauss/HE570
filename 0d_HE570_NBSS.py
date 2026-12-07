@@ -3,8 +3,10 @@
 NBSS as in PSSdb (Dugenne et al., 2024, ESSD 16, 2971-2999):
   ESD -> spherical biovolume; NBSS = biovolume in a size class / biovolume width of the class
   (um3 L-1 um-3). Slope = linear fit of log10 NBSS vs log10 biovolume, from the class with the
-  highest NBSS to the last class before three consecutive empty classes. Classes with <= 4
-  particles (where counts are known) count as empty. Fits with < 5 classes or R2 <= 0.8 are dropped.
+  highest NBSS to the last class before three consecutive empty classes. For the UVPs, classes
+  with <= 4 particles count as empty (counts from the sampled volume, ca. 400 L per 5 m bin);
+  for the other instruments (< 1 L per 5 m bin) this count filter is not applied.
+  Fits with < 5 classes or R2 <= 0.8 are dropped.
 Classes below each instrument's lower size limit (MIN_ESD, as in Fig. 2) are not used.
 POC per particle (Kriest, 2002, as in Kiko et al., 2017; ESD in cm), summed over the fitted size range
 from POC_MIN (100 um) upwards:
@@ -148,7 +150,8 @@ df = pd.concat([load_uvp("UVP5_detailed", "UVP5-HD"), load_uvp("UVP6hf_detailed"
 df["esd"] = np.sqrt(df.lo * df.hi)                                    # geometric class midpoint (um)
 df["bv"] = biovol(df.esd)
 df["nbss"] = df.conc * df.bv / (biovol(df.hi) - biovol(df.lo))       # um3 L-1 um-3
-df["nbss"] = df.nbss.where((df.nbss > 0) & ~(df.n <= 4))             # empty or <= 4 particles
+few = (df.n <= 4) & df.instrument.str.startswith("UVP")              # count filter for UVPs only
+df["nbss"] = df.nbss.where((df.nbss > 0) & ~few)
 df = df[df.lo >= df.instrument.map(MIN_ESD)]                          # below detection limit
 res = df.groupby(["instrument", "station", "cast", "depth"]).apply(fit).unstack().reset_index()
 res[["poc", "flux"]] = res[["poc", "flux"]].where(res[["poc", "flux"]] > 0)  # no particles >= POC_MIN
