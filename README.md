@@ -1,41 +1,85 @@
-# HE570 Particle Comparison
+# HE570 particle camera comparison
 
-## Figure 1 (map)
-Run `0_HE570_map.py` -> `plots/Fig1_map.png/.pdf`.
-- Coastlines: GSHHG v2 (Wessel & Smith 1996), clipped in `map/coast_*.json`
-- Bathymetry: 50 m grid `B1008_grid50_utm33.xyz` (UTM33, not in git, 159 MB; SOURCE TO BE ADDED), clipped to `map/bathymetry_B1008_clip.npz` with `map/prepare_bathymetry.py`
+Code and data for a manuscript comparing in situ particle cameras and a laser diffraction sensor
+deployed side by side during RV *Heincke* cruise **HE570** (March 2021) in two Norwegian fjords,
+**Masfjorden** and **Lurefjorden**. Target journal: *Ocean Science*.
 
-## Task 1
-Prepare all particle abundance data in 5m depth bins and size bins (ESD).
+Instruments compared (all on the same profiling frame / casts):
 
-## Task 2
-Plot particle abundance profile (5m depth bins) at the central stations in Masfjord and Lurefjord
+| Instrument | Type | Data folder |
+|---|---|---|
+| UVP5-HD (sn 204) | Underwater Vision Profiler | `data/UVP5_detailed` ([EcoTaxa project 4105](https://ecotaxa.obs-vlfr.fr/prj/4105)) |
+| UVP6-HF (sn 000012) | Underwater Vision Profiler | `data/UVP6hf_detailed` ([EcoTaxa project 4515](https://ecotaxa.obs-vlfr.fr/prj/4515)) |
+| PIScO | Plankton imaging system | `data/PISCO` |
+| ROSINA | Particle camera | `data/ROSINA` |
+| ISC | In situ camera | `data/ROSINA/ISC-*` |
+| LISST-200X | Laser diffraction | `data/LISST` |
+| CPICS | Plankton camera | `data/CPICS` |
 
-## Task 3
-Plot all camera-derived particle abundance spectra (in the same place, e.g. same depth bin and location, closest timestamp) in one plot to determine cutoffs.
-## Task 1
-Done for UVP5 and UVP6, available on Ecopart and exported in this Repo.
-Done for PiSCO, ROSINA, ISC, LISST (partily not binned, but code to do so in this Repo).
-## Task 2
-### UVP5HD
-The UVP5HD (serial number 204, Picheral et al., 2010) was running without errors on all BOP profiles. The resulting particle and image data were processed and imported to Ecopart (https://ecotaxa.obs-vlfr.fr/part/) and Ecotaxa (https://ecotaxa.obs-vlfr.fr/prj/4105), respectively. 
+The particle data are binned in 5 m depth bins and compared as normalized biovolume size spectra
+(NBSS, following PSSdb; Dugenne et al., 2024), spectral slopes and particulate organic carbon (POC).
 
-![](./plots/1_particle_profile_UVP5.png)
+## Figures
 
-UVP5 profiles in three size classes in Masfjord (left) and Lurefjord (right) -- not smallest seems to include cutoff (too low)
+### Fig. 1 – Study area
+Masfjorden and Lurefjorden with 50 m bathymetry and an overview inset. `scripts/0_HE570_map.py`
 
-### UVP6hf
-The UVP6hf (serial number sn00012, Picheral et al., 2021) was running without errors on all BOP profiles. The resulting particle and image data were processed and imported to Ecopart (https://ecotaxa.obs-vlfr.fr/part/) and Ecotaxa (https://ecotaxa.obs-vlfr.fr/prj/4515), respectively. 
+![Fig. 1](plots/Fig1_map.png)
 
-![](./plots/1b_particle_profile_UVP6hf.png)
+### Fig. 2 – Size ranges of the instruments
+Size ranges (ESD) covered by each instrument. `scripts/0b_HE570_size_ranges.py`
 
-UVP6 profiles in three size classes in Masfjord (left) and Lurefjord (right)-- note smallest seems more realistic
+![Fig. 2](plots/Fig2_size_ranges.png)
 
-## Task 2
-![](./plots/3_detailed_particle_spectrum.png)
-UVP5 spectrum
-![](./plots/3_UVP6hf_detailed_particle_spectrum.png)
-UVP6 spectrum
+### Fig. 3 – Hydrography
+Mean (±SD) CTD profiles at the central stations of Masfjorden (A) and Lurefjorden (B). `scripts/0c_HE570_CTD_profiles.py`
 
+![Fig. 3](plots/Fig3_CTD_profiles.png)
 
+### Fig. 4 – Size spectra at 80 m
+NBSS of all instruments in the 80–85 m depth bin at both stations. `scripts/0d_HE570_NBSS.py`
 
+![Fig. 4](plots/Fig4_NBSS_80m.png)
+
+### Fig. 5 – NBSS slopes
+Profiles of the spectral slopes per instrument. `scripts/0d_HE570_NBSS.py`
+
+![Fig. 5](plots/Fig5_NBSS_slopes.png)
+
+### Fig. 6 – POC
+POC content and flux estimated from the particle size spectra (Kriest, 2002; Kiko et al., 2017). `scripts/0d_HE570_NBSS.py`
+
+![Fig. 6](plots/Fig6_POC.png)
+
+Slopes, POC and fit statistics for each cast and depth bin are in `results/NBSS_slopes_POC.csv`.
+
+## Repository structure
+
+```
+scripts/   figure scripts (run from anywhere; they switch to the repo folder)
+data/      input data per instrument, CTD and map data
+plots/     manuscript figures (Fig1–Fig6, png + pdf)
+results/   output tables
+old/       earlier exploratory scripts and figures (kept for reference, not maintained)
+```
+
+## How to run
+
+```
+pip install -r requirements.txt
+python scripts/0_HE570_map.py
+python scripts/0b_HE570_size_ranges.py
+python scripts/0c_HE570_CTD_profiles.py
+python scripts/0d_HE570_NBSS.py
+```
+
+Files not in git (download first):
+- **CTD**: HE570 CTD data from PANGAEA (https://doi.pangaea.de/10.1594/PANGAEA.931411), saved as tab-delimited text to `data/CTD/HE570-ctd.tab`.
+- **Bathymetry** (only needed to re-clip the map grid): 50 m grid `B1008_grid50_utm33.xyz` (159 MB; SOURCE TO BE ADDED) in `data/map/`, clipped with `data/map/prepare_bathymetry.py`. The clipped grid used for Fig. 1 is in the repo.
+
+Coastlines: GSHHG v2 (Wessel & Smith, 1996).
+
+## Related work
+
+The UVP6-LF time series from the surface-tethered drifting trap moorings are analysed separately
+for a second HE570 paper on zooplankton and the biological carbon pump.
