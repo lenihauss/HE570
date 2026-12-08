@@ -2,5 +2,6 @@ __pycache__/
 .pylint.d/
 __MACOSX/
 .DS_Store
-map/*.xyz
-CTD/*.tab
+data/map/*.xyz
+data/CTD/*.tab
+._*
